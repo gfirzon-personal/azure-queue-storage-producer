@@ -1,6 +1,6 @@
 import os
 from azure.storage.queue import QueueServiceClient
-from fastapi import APIRouter, Response, status
+from fastapi import APIRouter, Response, Body, status
 
 from factories.queue_service_client_factory import QueueServiceClientFactory
 from models.pydantic_models import QueueCreateRequest
@@ -62,3 +62,29 @@ def create_queue(request: QueueCreateRequest, response: Response):
     except Exception as e:
         response.status_code = status.HTTP_400_BAD_REQUEST
         return {"queue": queue_name, "created": False, "error": str(e)}
+    
+#--------------------------------------------------------------------
+@router.post("/send-message")
+def send_message(
+    response: Response,
+    queue_name: str = Body(..., embed=True),
+    message: str = Body(..., embed=True)
+):
+    try:
+        queue_service = QueueServiceClientFactory.get_queue_service_client()
+        queue_client = queue_service.get_queue_client(queue_name)
+        queue_client.send_message(message)
+        response.status_code = status.HTTP_200_OK
+        return {
+            "queue": queue_name,
+            "message": message,
+            "sent": True
+        }
+    except Exception as e:
+        response.status_code = status.HTTP_400_BAD_REQUEST
+        return {
+            "queue": queue_name,
+            "message": message,
+            "sent": False,
+            "error": str(e)
+        }    
