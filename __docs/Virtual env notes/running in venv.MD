@@ -17,7 +17,8 @@ uvicorn src.main:app
 ### endpoint links
 http://127.0.0.1:8000/docs
 http://127.0.0.1:8000/health
-http://127.0.0.1:8000/vendors
-http://127.0.0.1:8000/greetings
+http://127.0.0.1:8000/queue-test/list-queues
+http://127.0.0.1:8000/queue-test/verify-queue-access
+
 
 
